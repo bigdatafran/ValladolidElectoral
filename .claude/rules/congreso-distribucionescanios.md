@@ -1,0 +1,13 @@
+---
+paths: src/streamlitvalladolid/congreso/distribucionescanios.py
+---
+
+# Hoja: Congreso Diputados / Distribución de escaños
+
+- Simulador: el usuario fija un rango de población municipal (`Población desde:` / `Población hasta:`), y al pulsar "Calcular" se suman los votos de los municipios en ese rango (de `utils.datos.cargar_votos_tamano_municipio_congreso()`, que ya trae `Poblacion` por municipio), se descartan los partidos por debajo de `UMBRAL_PCT` (3%) sobre el total sumado, y se reparten `ESCANOS_VALLADOLID` (5) escaños por la Ley D'Hondt (`_reparto_dhondt()`, función pura: cocientes votos/1, votos/2, ..., votos/escaños, los N más altos ganan un escaño cada uno).
+- **Los dos `st.number_input` se acotan mutuamente entre sí** con `min_value`/`max_value`, no con una validación aparte tras pulsar el botón: `poblacion_desde` tiene `max_value = st.session_state["poblacion_hasta"] - 1` y `poblacion_hasta` tiene `min_value = st.session_state["poblacion_desde"] + 1`. Como se leen de `session_state` en vez de pasar `value=`, Streamlit nunca deja que `desde >= hasta`, así que no hace falta comprobarlo al calcular. Si se cambia esto, no reintroducir una comprobación redundante — o hacerlo bien y quitar los `min_value`/`max_value` cruzados, pero no las dos cosas a la vez de forma inconsistente.
+- Los valores iniciales son `poblacion_desde = 0` y `poblacion_hasta` = población del municipio más poblado (`cargar_poblacion_municipios()["Poblacion"].max()`, la capital, Valladolid). Se inicializan una sola vez en `session_state` antes de crear los widgets (si no, al llevar `key=` sin `value=`, Streamlit no sabría qué valor arrancar la primera vez).
+- El texto introductorio (`st.info`) y la frase de resultado deben mantenerse con su redacción ya revisada (se corrigieron erratas del encargo original: "sólo"→"solo", "la distribución"→"la distribución", etc.) — si se retoca el texto, mantener el mismo sentido y nivel de formalidad.
+- Al formatear los números de población con separador de miles (`.` en vez de `,`), **no** aplicar `.replace(",", ".")` sobre la frase completa: ya se cometió ese error una vez y convirtió la coma de la propia frase ("habitantes, la distribución") en un punto. El remplazo va solo sobre la cadena ya formateada de cada número (`f"{valor:,}".replace(",", ".")`), antes de meterla en el f-string de la frase.
+- El resultado se lista como "**Partido**: N escaño(s)", ordenado de más a menos escaños, con singular/plural correcto para 1 escaño.
+- Si no hay ningún municipio en el rango elegido (total de votos = 0), se avisa con `st.warning` en vez de dividir por cero.
