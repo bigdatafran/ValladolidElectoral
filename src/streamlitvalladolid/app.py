@@ -34,6 +34,11 @@ def render_inicio() -> None:
         )
 
 
+def render_footer() -> None:
+    st.divider()
+    st.caption("© Francisco Rodríguez Redondo")
+
+
 def render_sidebar() -> tuple[str | None, str | None]:
     st.sidebar.title("Menú")
     seccion = st.sidebar.radio(
@@ -62,6 +67,8 @@ def main() -> None:
         render_inicio()
     else:
         PAGES[seccion][hoja]()
+
+    render_footer()
 
 
 if __name__ == "__main__":
