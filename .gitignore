@@ -1,0 +1,14 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Shapefile nacional del INE descargado a mano (106 MB, supera el límite de GitHub).
+# Solo se sube la versión ya filtrada a Valladolid (SECC_CE_20260101_VALLADOLID.*).
+src/streamlitvalladolid/mapas/SECC_CE_20260101.*

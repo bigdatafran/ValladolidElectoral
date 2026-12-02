@@ -1,0 +1,6 @@
+[theme]
+backgroundColor = "#FAEBEB"
+baseFontSize = 20
+
+[theme.sidebar]
+backgroundColor = "#F09278"
