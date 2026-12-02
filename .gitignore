@@ -12,3 +12,10 @@ wheels/
 # Shapefile nacional del INE descargado a mano (106 MB, supera el límite de GitHub).
 # Solo se sube la versión ya filtrada a Valladolid (SECC_CE_20260101_VALLADOLID.*).
 src/streamlitvalladolid/mapas/SECC_CE_20260101.*
+
+# Ficheros de trabajo/uv que no hace falta publicar en el repo de GitHub
+# (siguen en disco y uv los sigue usando igual; solo se dejan fuera del repo).
+CLAUDE.md
+promptInicial.txt
+pyproject.toml
+uv.lock
