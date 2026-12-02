@@ -40,11 +40,13 @@ def render_footer() -> None:
 
 
 def render_sidebar() -> tuple[str | None, str | None]:
-    st.sidebar.title("Menú")
+    st.sidebar.title("Elecciones generales")
+    st.sidebar.caption("29 de Noviembre 2026")
     seccion = st.sidebar.radio(
         "Elección",
         options=["Inicio", *PAGES.keys()],
         index=0,
+        label_visibility="collapsed",
     )
 
     if seccion == "Inicio":
