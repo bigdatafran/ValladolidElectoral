@@ -2,10 +2,12 @@ from pathlib import Path
 
 import streamlit as st
 
+from streamlitvalladolid.congreso import mapa_congreso_capital as congreso_mapa_capital
 from streamlitvalladolid.congreso import mapas as congreso_mapas
 from streamlitvalladolid.congreso import resultadosgenerales as congreso_resultadosgenerales
 from streamlitvalladolid.congreso import votoxtamu as congreso_votoxtamu
 from streamlitvalladolid.senado import mapa as senado_mapa
+from streamlitvalladolid.senado import mapa_senado_capital as senado_mapa_capital
 from streamlitvalladolid.senado import resultadosgenerales as senado_resultadosgenerales
 
 PAGES = {
@@ -14,9 +16,15 @@ PAGES = {
         "Mapa electoral": congreso_mapas.render,
         "Voto por tamaño municipio": congreso_votoxtamu.render,
     },
+    "Congreso Diputados (capital)": {
+        "Mapa": congreso_mapa_capital.render,
+    },
     "Elecciones al Senado": {
         "Resultados generales": senado_resultadosgenerales.render,
         "Mapa electoral": senado_mapa.render,
+    },
+    "Elecciones al Senado (capital)": {
+        "Mapa": senado_mapa_capital.render,
     },
 }
 

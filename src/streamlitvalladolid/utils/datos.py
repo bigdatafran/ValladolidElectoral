@@ -28,6 +28,7 @@ MAPAS_DIR = Path(__file__).resolve().parent.parent / "mapas"
 # pesa 106 MB, por encima del límite de GitHub de 100 MB; no se sube al repo).
 FICHERO_SECCIONES = MAPAS_DIR / "SECC_CE_20260101_VALLADOLID.shp"
 CODIGO_PROVINCIA_VALLADOLID = "47"
+CODIGO_MUNICIPIO_CAPITAL = "186"  # Valladolid capital
 
 COLUMNAS_NO_PARTIDO = {
     "Codcir",
@@ -52,6 +53,22 @@ PARTIDOS_DESTACADOS = {
     "VOX": "VOX",
     "Frente Amplio": "FA",
 }
+
+# Las 12 candidaturas al Congreso (columnas iguales en las hojas Municipios y Mesas).
+PARTIDOS_CONGRESO_TODOS = [
+    "PSOE",
+    "FO",
+    "SALF",
+    "PANCAL-URCI",
+    "MUNDO+JUSTO",
+    "VOX",
+    "PACMA",
+    "FE de las JONS",
+    "PODEMOS",
+    "PCTE",
+    "PP",
+    "FA",
+]
 
 
 def _leer_hoja_municipios_congreso() -> pd.DataFrame:
@@ -98,6 +115,54 @@ def cargar_votos_municipio_congreso() -> pd.DataFrame:
     columnas_destacadas = list(PARTIDOS_DESTACADOS.values())
     resultado["Resto_votos"] = municipios["Votos Candidaturas"] - municipios[columnas_destacadas].sum(axis=1)
     resultado["Resto_pct"] = resultado["Resto_votos"] / municipios["Votos Totales"] * 100
+
+    return resultado
+
+
+@st.cache_data
+def cargar_votos_seccion_congreso_capital() -> pd.DataFrame:
+    """Resultados del Congreso por sección censal, solo para el municipio
+    capital (Valladolid), a partir de la hoja `Mesas` (agregando sus mesas
+    por sección): participación y los 4 partidos destacados (votos y % sobre
+    el total de votantes), más el resto de partidos agrupado."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=pd.errors.Pandas4Warning)
+        mesas = pd.read_excel(FICHERO_CONGRESO, sheet_name="Mesas", engine="xlrd")
+
+    mesas = mesas[mesas["Codcir"] != "Total"]
+    capital = mesas[mesas["Codmun"].astype(int).astype(str) == CODIGO_MUNICIPIO_CAPITAL].copy()
+
+    # "Mesa" viene como "<distrito>-<sección>-<letra>" (p. ej. "1-001-A").
+    partes_mesa = capital["Mesa"].str.split("-", expand=True)
+    distrito = partes_mesa[0].astype(int).astype(str).str.zfill(2)
+    seccion = partes_mesa[1]
+    capital["CUSEC"] = CODIGO_PROVINCIA_VALLADOLID + CODIGO_MUNICIPIO_CAPITAL + distrito + seccion
+
+    agregados = capital.groupby("CUSEC", as_index=False).agg(
+        {
+            "Censo Total": "sum",
+            "Votos Totales": "sum",
+            "ESCAÑOS EN BLANCO": "sum",
+            **{columna: "sum" for columna in PARTIDOS_CONGRESO_TODOS},
+        }
+    )
+
+    resultado = pd.DataFrame(
+        {
+            "CUSEC": agregados["CUSEC"],
+            "VotosTotales": agregados["Votos Totales"],
+            "Participacion_pct": agregados["Votos Totales"] / agregados["Censo Total"] * 100,
+        }
+    )
+
+    for columna in PARTIDOS_DESTACADOS.values():
+        resultado[f"{columna}_votos"] = agregados[columna]
+        resultado[f"{columna}_pct"] = agregados[columna] / agregados["Votos Totales"] * 100
+
+    columnas_destacadas = list(PARTIDOS_DESTACADOS.values())
+    total_candidaturas = agregados[PARTIDOS_CONGRESO_TODOS].sum(axis=1) + agregados["ESCAÑOS EN BLANCO"]
+    resultado["Resto_votos"] = total_candidaturas - agregados[columnas_destacadas].sum(axis=1)
+    resultado["Resto_pct"] = resultado["Resto_votos"] / agregados["Votos Totales"] * 100
 
     return resultado
 
@@ -161,6 +226,40 @@ def cargar_votos_municipio_senado_candidatos(top_n: int = 10) -> pd.DataFrame:
 
 
 @st.cache_data
+def cargar_votos_seccion_senado_capital(top_n: int = 10) -> pd.DataFrame:
+    """Votos por sección censal, solo para el municipio capital (Valladolid),
+    de los `top_n` candidatos al Senado con más votos en la provincia
+    (los mismos que `cargar_votos_senado_candidatos`), a partir de la hoja
+    `Mesas` agregada por sección."""
+    candidatos_top = cargar_votos_senado_candidatos(top_n=top_n)
+    candidatos_top = candidatos_top.loc[candidatos_top["Candidato"] != "Resto", "Candidato"]
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=pd.errors.Pandas4Warning)
+        mesas = pd.read_excel(FICHERO_SENADO, sheet_name="Mesas", engine="xlrd")
+
+    mesas = mesas[mesas["Codcir"] != "Total"]
+    capital = mesas[mesas["Codmun"].astype(int).astype(str) == CODIGO_MUNICIPIO_CAPITAL].copy()
+
+    # "Mesa" viene como "<distrito>-<sección>-<letra>" (p. ej. "1-001-A").
+    partes_mesa = capital["Mesa"].str.split("-", expand=True)
+    distrito = partes_mesa[0].astype(int).astype(str).str.zfill(2)
+    seccion = partes_mesa[1]
+    capital["CUSEC"] = CODIGO_PROVINCIA_VALLADOLID + CODIGO_MUNICIPIO_CAPITAL + distrito + seccion
+
+    agregados = capital.groupby("CUSEC", as_index=False).agg(
+        {"Votos Totales": "sum", **{candidato: "sum" for candidato in candidatos_top}}
+    )
+
+    resultado = pd.DataFrame({"CUSEC": agregados["CUSEC"], "VotosTotales": agregados["Votos Totales"]})
+    for candidato in candidatos_top:
+        resultado[candidato] = agregados[candidato]
+        resultado[f"{candidato}_pct"] = agregados[candidato] / agregados["Votos Totales"] * 100
+
+    return resultado
+
+
+@st.cache_data
 def cargar_poblacion_municipios() -> pd.DataFrame:
     """Población por municipio a 1-1-2025 (último dato publicado por el INE)."""
     datos = pd.read_excel(FICHERO_POBLACION, sheet_name="tabla-2904", header=None, skiprows=2)
@@ -207,3 +306,11 @@ def cargar_municipios_valladolid() -> gpd.GeoDataFrame:
     secciones = cargar_secciones_censales_valladolid()
     municipios = secciones.dissolve(by="CMUN", as_index=False)
     return municipios[["CMUN", "NMUN", "geometry"]]
+
+
+@st.cache_data
+def cargar_secciones_censales_capital() -> gpd.GeoDataFrame:
+    """Secciones censales del municipio capital (Valladolid), en WGS84."""
+    secciones = cargar_secciones_censales_valladolid()
+    secciones = secciones[secciones["CMUN"] == CODIGO_MUNICIPIO_CAPITAL]
+    return secciones[["CUSEC", "geometry"]]
