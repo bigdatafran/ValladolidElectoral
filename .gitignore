@@ -13,9 +13,9 @@ wheels/
 # Solo se sube la versión ya filtrada a Valladolid (SECC_CE_20260101_VALLADOLID.*).
 src/streamlitvalladolid/mapas/SECC_CE_20260101.*
 
-# Ficheros de trabajo/uv que no hace falta publicar en el repo de GitHub
-# (siguen en disco y uv los sigue usando igual; solo se dejan fuera del repo).
+# Ficheros de trabajo que no hace falta publicar en el repo de GitHub
+# (siguen en disco; solo se dejan fuera del repo).
+# pyproject.toml y uv.lock NO van aquí: requirements.txt instala la app con
+# `-e .`, que necesita pyproject.toml para funcionar en Streamlit Community Cloud.
 CLAUDE.md
 promptInicial.txt
-pyproject.toml
-uv.lock
