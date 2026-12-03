@@ -13,6 +13,16 @@ N_CATEGORIAS = 5
 ALPHA_RELLENO = 200
 ALTO_MAPA = 900
 
+# Solo reduce el popup en pantallas estrechas (móvil); en pantallas más anchas
+# no cambia nada. Va dentro del propio "html" del tooltip (única clave que
+# funciona de forma fiable) en vez de como "style" aparte, que ya se probó
+# y rompía el popup por completo (ver .claude/rules/senado-mapa.md).
+TOOLTIP_ESTILO_MOVIL = (
+    "<style>@media (max-width: 600px) {"
+    ".popup-mapa{max-width:220px;font-size:11px;white-space:normal;}"
+    "}</style>"
+)
+
 RAMPA_PP = ["#eff3ff", "#bdd7e7", "#6baed6", "#3182bd", "#08519c"]  # azul
 RAMPA_PSOE = ["#fee5d9", "#fcae91", "#fb6a4a", "#de2d26", "#a50f15"]  # rojo
 RAMPA_VOX = ["#edf8e9", "#bae4b3", "#74c476", "#31a354", "#006d2c"]  # verde
@@ -83,7 +93,12 @@ def render() -> None:
         pdk.Deck(
             layers=[capa],
             initial_view_state=vista,
-            tooltip={"html": f"<b>{{NMUN}}</b><br/><br/>{lineas_tooltip}"},
+            tooltip={
+                "html": (
+                    f"{TOOLTIP_ESTILO_MOVIL}<div class='popup-mapa'>"
+                    f"<b>{{NMUN}}</b><br/><br/>{lineas_tooltip}</div>"
+                )
+            },
         ),
         height=ALTO_MAPA,
         alt=f"Votos a {candidato} por municipio en la provincia de Valladolid",

@@ -14,6 +14,16 @@ N_CATEGORIAS = 5
 ALPHA_RELLENO = 200
 ALTO_MAPA = 900
 
+# Solo reduce el popup en pantallas estrechas (móvil); en pantallas más anchas
+# no cambia nada. Va dentro del propio "html" del tooltip (única clave que
+# funciona de forma fiable) en vez de como "style" aparte, que ya se probó
+# y rompía el popup por completo (ver .claude/rules/congreso-mapas.md).
+TOOLTIP_ESTILO_MOVIL = (
+    "<style>@media (max-width: 600px) {"
+    ".popup-mapa{max-width:220px;font-size:11px;white-space:normal;}"
+    "}</style>"
+)
+
 # Opciones del selector: columna de porcentaje a representar y su degradado
 # de 5 tonos (claro -> oscuro).
 OPCIONES_MAPA = {
@@ -100,6 +110,7 @@ def render() -> None:
             initial_view_state=vista,
             tooltip={
                 "html": (
+                    TOOLTIP_ESTILO_MOVIL + "<div class='popup-mapa'>"
                     "<b>{NMUN}</b><br/>"
                     "Participación: {Participacion_fmt}<br/><br/>"
                     "Partido Popular: {PP_votos_fmt} ({PP_pct_fmt})<br/>"
@@ -107,6 +118,7 @@ def render() -> None:
                     "VOX: {VOX_votos_fmt} ({VOX_pct_fmt})<br/>"
                     "Frente Amplio: {FA_votos_fmt} ({FA_pct_fmt})<br/>"
                     "Resto de partidos: {Resto_votos_fmt} ({Resto_pct_fmt})"
+                    "</div>"
                 )
             },
         ),
