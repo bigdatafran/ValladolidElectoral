@@ -12,7 +12,6 @@ from streamlitvalladolid.utils.datos import (
 
 N_CATEGORIAS = 5
 ALPHA_RELLENO = 200
-ANCHO_SELECTOR = 420
 ALTO_MAPA = 900
 
 # Opciones del selector: columna de porcentaje a representar y su degradado
@@ -58,8 +57,9 @@ def render() -> None:
     st.title("Congreso Diputados")
     st.subheader("Mapa electoral")
 
-    opcion = st.selectbox(
-        "Dato a representar", options=list(OPCIONES_MAPA.keys()), width=ANCHO_SELECTOR
+    columna_selector, _ = st.columns([0.45, 0.55])
+    opcion = columna_selector.selectbox(
+        "Dato a representar", options=list(OPCIONES_MAPA.keys()), width="stretch"
     )
     columna_pct = OPCIONES_MAPA[opcion]["columna_pct"]
     rampa = OPCIONES_MAPA[opcion]["rampa"]
